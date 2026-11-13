@@ -15,11 +15,35 @@
   - 下次复现抓: `journalctl -b -1 -u drm-ignore-dock -u sddm`,
     `ddcutil getvcp 60`, `ls /sys/class/drm/*/status`, `lsusb | grep -i dock`;
     若 dGPU 正常但面板黑, 先看 drm-ignore-dock 日志里的 "panel: input ..."。
+  - 2026-11-12 更新: RX 9070 XT 已拆，当天只有核显 + 主板 HDMI，此项暂不适用
+    （2026-11-13 已装回，重新适用）。
 - [x] Hyprland 0.57 4K60 闪屏（2026-11-06）
-  - VG273U PRO 的 preferred 60Hz（HBR2）会闪；highrr 4K160（HBR3）+ VRR 稳定。
   - special/pc_beijing.lua 直接 hl.monitor({ mode=highrr, vrr=1, ... })；
     apply_monitor_scales() 只做 layout（position/scale/reserved），不再写 mode/vrr
     （hl.monitor 的增量为字段级，省略的字段保留原值）。
+  - 2026-11-12 dGPU 已拆，面板改接主板 HDMI（HDMI-A-1）。4K60 平时稳定可用数天，
+    但 DPMS 深睡唤醒后会亮度起伏/横条纹。当天定位结论：
+    - 4K30 稳定；4K40 极微弱；4K50/59.94/60 明显；1440p120/144 稳定。
+    - 4K60 自定义 modeline 降到 533MHz 仍脉动；1440p144 在 580MHz 稳定
+      → 不是单纯 pixel clock；但 4K60 仍占 HDMI 2.0 线率 99%，链路余量仍是主因。
+    - grim 抓合成器输出（亮画面和纯黑各 24 帧）YAVG 纹丝不动
+      → 不是 Hyprland/Aquamarine 渲染或 dithering。
+    - OSD 稳定、FreeSync 关掉无效、HDR/DCR 都关 → 不是背光 PWM/VRR/HDR/DCR。
+    - 只给显示器断电 10 秒（PC 完全不动）脉动消失；模式循环 / HDMI 重探测也能
+      恢复 → 故障在合成器之后的 HDMI 输出/接收链路状态，重新训练可恢复；
+      但还不能区分 线材 / 端口 / 显示器 RX / APU HDMI TX。
+    - 黑色场景最明显，符合高 TMDS 速率 + 黑画面低跳变密度导致 CDR/均衡在边缘：
+      4K60 8-bit RGB 线率 17.82/18 Gbps（99%），4K30 ~50%，1440p120 ~83%；
+      与“4K60/59.94 明显、4K30/1440p120 稳定”吻合。
+    - 2026-11-12 决定：继续用 4K60；复发时手动给显示器断电重连（重新训练链路）。
+      线材 / 显示器 RX / APU HDMI TX 仍未分离（没有备用线/口/源可测）；首要嫌疑
+      是这根通用 "8K 30A 040" HDMI 线在 99% 带宽下的余量。
+    - 4K60 配置：special/pc_beijing.lua 的 HDMI-A-1 profile = 3840x2160@60，
+      scale 自动（2x），vrr=0；DP profile 保持 highrr，VRR 于 2026-11-13 关闭
+      （4K160 与 4K60 下开 VRR 都会脉动，见 hypr.lua 注释）。
+  - 运维坑：只改 VRR 的 reload 不生效 —— CMonitorRule::compare() 不比较 m_vrr，
+    ensureMonitorStatus 对 FULL_MATCH 直接跳过、不更新 m_activeMonitorRule，
+    随后 ensureVRR 读到的还是旧值。要让 mode/scale 等硬属性先变一次，再 reload。
 - [ ] dpms off => on 后 float 窗口会跑到屏幕外面去
   - [ ] 而且必须要切换workspace才能正常输入/互动当前窗口
   - 根因(2026-10-17 调查): Hyprland <=v0.56.2 的 FALLBACK 占位输出状态机缺陷。dpms off 在 0.56
