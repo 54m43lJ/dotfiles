@@ -15,12 +15,16 @@ install_module() {
     sudo curl -fL --retry 3 -o "$DEST" "$URL" || { err "WeChat AppImage download failed."; return 1; }
     sudo chmod +x "$DEST"
 
-    # Desktop entry; IME env for fcitx5 (WeChat is Qt-based)
+    # Desktop entry; IME env for fcitx5 (WeChat is Qt5-based and ships its
+    # own text-input-v3 plugin). Use the Wayland text-input protocol so the
+    # compositor routes keys to fcitx5; QT_IM_MODULE=fcitx made WeChat fall
+    # back to XIM, whose candidate window rendered at the wrong scale on
+    # HiDPI Wayland (huge/blurry popup).
     sudo mkdir -p /usr/local/share/applications
     sudo tee /usr/local/share/applications/wechat-appimage.desktop >/dev/null <<'EOF'
 [Desktop Entry]
 Name=WeChat (AppImage)
-Exec=env QT_IM_MODULE=fcitx QT_IM_MODULES=fcitx XMODIFIERS=@im=fcitx /opt/wechat/WeChatLinux_x86_64.AppImage
+Exec=env QT_IM_MODULE=text-input-unstable-v3 XMODIFIERS=@im=fcitx /opt/wechat/WeChatLinux_x86_64.AppImage
 Type=Application
 Categories=Network;InstantMessaging;
 Icon=wechat
