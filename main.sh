@@ -15,7 +15,7 @@ MODULES=(
     vicinae
     sddm
     wechat
-    qqmusic
+    qq
     zsh
     bread
     nvidia

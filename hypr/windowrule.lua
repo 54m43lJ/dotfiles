@@ -6,7 +6,6 @@ hl.window_rule({ name = "ws-codium",            match = { class = "^(codium)$" }
 hl.window_rule({ name = "ws-brave",             match = { class = "^([bB]rave-browser)$" },                          workspace = "emptym" })
 hl.window_rule({ name = "ws-thunderbird",       match = { class = "^(thunderbird)$", title = ".*(Mozilla Thunderbird)$" }, workspace = "emptym" })
 hl.window_rule({ name = "ws-spotify",           match = { title = "^(Spotify|Spotify Premium)$" },                   workspace = "10" })
-hl.window_rule({ name = "ws-qqmusic",           match = { class = "^(qqmusic)$" },                                   workspace = "10" })
 hl.window_rule({ name = "ws-obsidian",          match = { class = "^(obsidian)$" },                                  workspace = "9" })
 
 -- Application rules

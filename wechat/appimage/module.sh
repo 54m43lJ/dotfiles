@@ -34,6 +34,10 @@ EOF
         local icon
         icon=$(find "$tmp/squashfs-root" -iname '*wechat*.png' -o -iname '*.DirIcon.png' 2>/dev/null | sort -V | tail -1)
         if [[ -n $icon ]]; then
+            # The pixmaps dir may not exist yet on a fresh system; without
+            # this mkdir the copy failed silently and vicinae had no
+            # Icon=wechat to resolve.
+            sudo mkdir -p /usr/local/share/pixmaps
             sudo cp "$icon" /usr/local/share/pixmaps/wechat.png
         fi
     fi
