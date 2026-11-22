@@ -36,5 +36,6 @@ dotfiles/
 ├── per-device-conf/          # 设备子模块（pc_beijing/ pc_changsha/ macbookpro/ xiaomi_book/）
 │   └── <device>/module.sh    # 子模组，由 per-device-conf 按选择调用
 ├── <app>/                    # 各应用配置目录（hypr/ foot/ fcitx5/ sddm/ ...）
-└── TODO.md
+├── TODO.md                   # 待办与未定位的线索
+└── FAQ.md                    # 已定位问题的排查记录
 ```
