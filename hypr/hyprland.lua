@@ -345,6 +345,7 @@ hl.on("hyprland.start", function()
     -- installed); this is a no-op unless the env var ever comes back.
     hl.exec_cmd("env -u QT_QPA_PLATFORMTHEME vicinae server")
     hl.exec_cmd("udiskie &")
+    hl.exec_cmd("thunderbird")
     -- XDG autostart (both system-wide and user entries): takes over
     -- fcitx5, blueman-applet and anything apps register themselves
     -- (Clash Verge, keepassxc, OpenRGB toggles write ~/.config/autostart)
