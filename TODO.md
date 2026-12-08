@@ -17,33 +17,6 @@
     若 dGPU 正常但面板黑, 先看 drm-ignore-dock 日志里的 "panel: input ..."。
   - 2026-11-12 更新: RX 9070 XT 已拆，当天只有核显 + 主板 HDMI，此项暂不适用
     （2026-11-13 已装回，重新适用）。
-- [x] Hyprland 0.57 4K60 闪屏（2026-11-06）
-  - special/pc_beijing.lua 直接 hl.monitor({ mode=highrr, vrr=1, ... })；
-    apply_monitor_scales() 只做 layout（position/scale/reserved），不再写 mode/vrr
-    （hl.monitor 的增量为字段级，省略的字段保留原值）。
-  - 2026-11-12 dGPU 已拆，面板改接主板 HDMI（HDMI-A-1）。4K60 平时稳定可用数天，
-    但 DPMS 深睡唤醒后会亮度起伏/横条纹。当天定位结论：
-    - 4K30 稳定；4K40 极微弱；4K50/59.94/60 明显；1440p120/144 稳定。
-    - 4K60 自定义 modeline 降到 533MHz 仍脉动；1440p144 在 580MHz 稳定
-      → 不是单纯 pixel clock；但 4K60 仍占 HDMI 2.0 线率 99%，链路余量仍是主因。
-    - grim 抓合成器输出（亮画面和纯黑各 24 帧）YAVG 纹丝不动
-      → 不是 Hyprland/Aquamarine 渲染或 dithering。
-    - OSD 稳定、FreeSync 关掉无效、HDR/DCR 都关 → 不是背光 PWM/VRR/HDR/DCR。
-    - 只给显示器断电 10 秒（PC 完全不动）脉动消失；模式循环 / HDMI 重探测也能
-      恢复 → 故障在合成器之后的 HDMI 输出/接收链路状态，重新训练可恢复；
-      但还不能区分 线材 / 端口 / 显示器 RX / APU HDMI TX。
-    - 黑色场景最明显，符合高 TMDS 速率 + 黑画面低跳变密度导致 CDR/均衡在边缘：
-      4K60 8-bit RGB 线率 17.82/18 Gbps（99%），4K30 ~50%，1440p120 ~83%；
-      与“4K60/59.94 明显、4K30/1440p120 稳定”吻合。
-    - 2026-11-12 决定：继续用 4K60；复发时手动给显示器断电重连（重新训练链路）。
-      线材 / 显示器 RX / APU HDMI TX 仍未分离（没有备用线/口/源可测）；首要嫌疑
-      是这根通用 "8K 30A 040" HDMI 线在 99% 带宽下的余量。
-    - 4K60 配置：special/pc_beijing.lua 的 HDMI-A-1 profile = 3840x2160@60，
-      scale 自动（2x），vrr=0；DP profile 保持 highrr，VRR 于 2026-11-13 关闭
-      （4K160 与 4K60 下开 VRR 都会脉动，见 hypr.lua 注释）。
-  - 运维坑：只改 VRR 的 reload 不生效 —— CMonitorRule::compare() 不比较 m_vrr，
-    ensureMonitorStatus 对 FULL_MATCH 直接跳过、不更新 m_activeMonitorRule，
-    随后 ensureVRR 读到的还是旧值。要让 mode/scale 等硬属性先变一次，再 reload。
 - [ ] dpms off => on 后 float 窗口会跑到屏幕外面去
   - [ ] 而且必须要切换workspace才能正常输入/互动当前窗口
   - 根因(2026-10-17 调查): Hyprland <=v0.56.2 的 FALLBACK 占位输出状态机缺陷。dpms off 在 0.56
@@ -84,18 +57,8 @@
     set_minimized 只广播 socket2 事件不执行。main 已合 #16071(2026-09-01): Lua 原生事件
     hl.on("window.minimize", w, state) — 等下个 release 后在 Lua 里做 special-workspace 式
     最小化; 应用自带最小化按钮的路径上游仍未实现
-- [x] ~~用Vicinae做launcher~~ 2026-10-17 确认完整集成: MODULES 含 vicinae(module.sh 装
-      vicinae-bin + 部署 power-menu.sh); hyprland.lua 有 server 自启/SUPER+SPACE toggle/
-      layer blur+no-anim 规则/SUPER+Q 电源菜单; vicinae-server 运行中, dmenu 依赖的
-      /usr/local/bin/suspend.sh 由 system 模块提供
-- [x] ~~滚轮切换workspace方向需要反过来~~ 2026-10-17: 垂直方向已由 d13e528 修正(下滚=next);
-      倾斜滚轮 mouse_left/right 已补绑(m-1/m+1)。注意鼠标需发 REL_HWHEEL(倾斜时应用里能
-      横向滚动即满足); 若鼠标倾斜发的是按键码则要改绑 mouse:8/9
-- [x] ~~Vicinae需要重做样式~~ 2026-10-17 dev/vicinae: themes/palette-light.toml(palette light
-      令牌→vicinae schema), 双槽位强制, Maple Mono 界面字体。坑: 主题扫描在
-      ~/.local/share/vicinae/themes(data dir), ID=文件名 stem 非 meta.name
-- [x] ~~Vicinae的电源菜单太丑了~~ 2026-10-17 dev/vicinae: extension/power-menu(Raycast 兼容
-      List 视图+breeze 图标+confirmAlert), SUPER+Q → vicinae://launch/@john/power-menu/index
-      ?toggle=true(入口 ID=@author/目录名:命令名)。power-menu.sh 留作 fallback 未删
+  - [ ]  同时让 hyprland 能够处理窗口 maximize 事件
 - [ ] PC上hypridle不设置suspend
-- [ ] 让 hyprland 能够处理窗口 maximize 事件
+- [ ] 改变celluloid/mplayer快捷键。CTRL+右方向键播放下一个，CTRL+左上一个。
+- [ ] 锁屏界面加入快速关机/登出（靠hyprctl）
+- [ ] vicinae配置没有生效，怀疑是被自带的初次启动用默认值覆盖了
