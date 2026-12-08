@@ -62,3 +62,4 @@
 - [ ] 改变celluloid/mplayer快捷键。CTRL+右方向键播放下一个，CTRL+左上一个。
 - [ ] 锁屏界面加入快速关机/登出（靠hyprctl）
 - [ ] vicinae配置没有生效，怀疑是被自带的初次启动用默认值覆盖了
+- [ ] xiaomi book需要 `i8042.dumbkbd=1 xe.enable_psr=0` 两个 cmdline
